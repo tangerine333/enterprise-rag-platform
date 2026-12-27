@@ -30,10 +30,17 @@
 cp .env.example .env
 # 编辑 .env，填入 OPENAI_API_KEY（不填也能启动，LLM 相关功能降级为规则）
 
-# 2. 一键启动全套（Qdrant + ES + Redis + API + Streamlit + Prometheus + Grafana）
+# 3. 一键启动全套（Qdrant + ES + Redis + API + Streamlit + Prometheus + Grafana）
 cd deployments
 docker compose up -d --build
+
+# 4. 预置本地模型（约 4.6GB，走 ModelScope 国内源；首次检索前执行）
+docker compose cp ../scripts/download_models.py api:/tmp/download_models.py
+docker compose exec api python /tmp/download_models.py --target models
 ```
+
+> 模型已通过 `models_cache` 卷挂载到 `/app/models`，API 读取本地路径，不依赖 HuggingFace 在线下载。
+> Windows 下若 `localhost` 访问 API 返回空响应（IPv6 解析问题），请改用 `127.0.0.1`。
 
 启动后访问：
 

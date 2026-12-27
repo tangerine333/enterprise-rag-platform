@@ -75,8 +75,11 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - EMBEDDING_DEVICE=cpu
       - RERANKER_DEVICE=cpu
+      - EMBEDDING_MODEL=/app/models/bge-m3
+      - RERANKER_MODEL=/app/models/bge-reranker-v2-m3
       - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
       - HF_HOME=/app/.cache/huggingface
+      - HF_HUB_DISABLE_XET=1
     ports:
       - "8000:8000"
     volumes:
@@ -84,6 +87,7 @@ services:
       - ../configs:/app/configs
       - ../data:/app/data
       - hf_cache:/app/.cache/huggingface
+      - models_cache:/app/models
     command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 
   # --- Streamlit 管理控制台 ---
@@ -137,3 +141,4 @@ volumes:
   es_data:
   redis_data:
   hf_cache:
+  models_cache:

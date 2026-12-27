@@ -26,7 +26,8 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=900, help="等待解析/索引完成的秒数")
     args = parser.parse_args()
 
-    client = httpx.Client(base_url=args.base, timeout=600.0)
+    # Connection: close 避免复用 uvicorn 5s keep-alive 刚好关闭的连接
+    client = httpx.Client(base_url=args.base, timeout=600.0, headers={"Connection": "close"})
 
     print("1) 健康检查 ...")
     deadline = time.time() + 120
@@ -70,7 +71,7 @@ def main() -> int:
         print(f"  status={status.get('parse_status')} chunks={status.get('chunk_count')}")
         if status.get("parse_status") in ("completed", "failed"):
             break
-        time.sleep(5)
+        time.sleep(2)
     if status.get("parse_status") != "completed":
         print("✗ 解析未完成:", status)
         return 1
