@@ -13,6 +13,12 @@ import uuid
 
 import httpx
 
+# Windows 控制台默认 GBK，打印中文/符号会崩，强制 UTF-8
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Docker 部署冒烟测试")
