@@ -14,11 +14,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # 先装 CPU 版 torch（避免默认 CUDA 版导致镜像膨胀到 5GB+）
-RUN pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+# 使用阿里云 PyTorch wheel 镜像（download.pytorch.org 在部分网络不可达）
+RUN pip install --no-cache-dir torch==2.5.1+cpu \
+    --index-url https://mirrors.aliyun.com/pytorch-wheels/cpu/
 
 # 其余依赖
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --timeout 120 --retries 5 -r requirements.txt
 
 # 源码
 COPY src/ ./src/

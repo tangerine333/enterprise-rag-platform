@@ -74,12 +74,15 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - EMBEDDING_DEVICE=cpu
       - RERANKER_DEVICE=cpu
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+      - HF_HOME=/app/.cache/huggingface
     ports:
       - "8000:8000"
     volumes:
       - ../src:/app/src
       - ../configs:/app/configs
       - ../data:/app/data
+      - hf_cache:/app/.cache/huggingface
     command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 
   # --- Streamlit 管理控制台 ---
@@ -131,3 +134,4 @@ volumes:
   qdrant_data:
   es_data:
   redis_data:
+  hf_cache:
